@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    
+    <!-- SEO Meta Tags -->
+    <title>Daily Task Manager - Organize Your Life with Style</title>
+    <meta name="description" content="A modern, responsive task management application with beautiful dark theme. Create, organize, and track your daily tasks with priority management and real-time analytics.">
+    <meta name="keywords" content="task manager, productivity, todo list, task organization, daily planner, priority management">
+    <meta name="author" content="Daily Task Manager">
+    <meta name="robots" content="index, follow">
+    
+    <!-- Open Graph Meta Tags -->
+    <meta property="og:title" content="Daily Task Manager - Organize Your Life with Style">
+    <meta property="og:description" content="A modern, responsive task management application with beautiful dark theme. Create, organize, and track your daily tasks with priority management and real-time analytics.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="/">
+    <meta property="og:image" content="/favicon-192x192.png">
+    <meta property="og:site_name" content="Daily Task Manager">
+    
+    <!-- Twitter Card Meta Tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Daily Task Manager - Organize Your Life with Style">
+    <meta name="twitter:description" content="A modern, responsive task management application with beautiful dark theme.">
+    <meta name="twitter:image" content="/favicon-192x192.png">
+    
+    <!-- Favicon and App Icons -->
+    <link rel="icon" type="image/x-icon" href="./favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#1f2937">
+    <meta name="msapplication-TileColor" content="#1f2937">
+    
+    <!-- Preload Critical Resources -->
+    <link rel="preload" href="https://cdn.tailwindcss.com" as="script">
+    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" as="style">
+    <link rel="preload" href="https://cdn.jsdelivr.net/npm/chart.js" as="script">
+    
+    <!-- External Dependencies -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Application Styles -->
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- Structured Data for SEO -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Daily Task Manager",
+        "description": "A modern, responsive task management application with beautiful dark theme",
+        "url": "/",
+        "applicationCategory": "ProductivityApplication",
+        "operatingSystem": "Web Browser",
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+        },
+        "author": {
+            "@type": "Organization",
+            "name": "Daily Task Manager"
+        }
+    }
+    </script>
+    
+    <!-- Security Headers -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; font-src 'self' https://cdnjs.cloudflare.com; img-src 'self' data: https:; connect-src 'self';">
+</head>
+<body class="bg-gray-900 min-h-screen">
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="fixed inset-0 bg-gray-900 flex items-center justify-center z-50">
+        <div class="text-center">
+            <div class="loading-spinner mb-4"></div>
+            <p class="text-orange-400 text-lg">Loading Daily Task Manager...</p>
+        </div>
+    </div>
+
+    <div id="app" class="min-h-screen bg-gray-900 hidden">
+        <!-- Header -->
+        <header class="bg-gray-800 border-b border-gray-700 px-6 py-4">
+            <h1 class="text-3xl font-bold text-orange-100 text-center">
+                <i class="fas fa-tasks text-orange-400 mr-3"></i>
+                Daily Task Manager
+            </h1>
+            <p class="text-center text-gray-400 text-sm mt-2">Organize your life with style</p>
+        </header>
+
+        <!-- Three Column Layout -->
+        <div class="flex h-screen">
+            <!-- Left Column - Dashboard -->
+            <div class="w-1/3 bg-gray-800 border-r border-gray-700 p-6 overflow-y-auto">
+                <h2 class="text-xl font-semibold text-orange-100 mb-6">
+                    <i class="fas fa-chart-bar text-orange-400 mr-2"></i>
+                    Dashboard
+                </h2>
+                
+                <!-- Priority Chart -->
+                <div class="bg-gray-700 rounded-lg shadow-md p-6 mb-6">
+                    <h3 class="text-lg font-semibold text-orange-100 mb-4 text-center">
+                        <i class="fas fa-chart-pie text-orange-400 mr-2"></i>
+                        Priority Distribution
+                    </h3>
+                    <div class="flex justify-center">
+                        <div class="relative w-56 h-56">
+                            <canvas id="priorityChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="flex flex-col mt-4 space-y-3">
+                        <div class="flex items-center justify-center">
+                            <div class="w-4 h-4 bg-red-500 rounded-full mr-3"></div>
+                            <span class="text-red-300 text-sm font-medium">High Priority</span>
+                        </div>
+                        <div class="flex items-center justify-center">
+                            <div class="w-4 h-4 bg-yellow-500 rounded-full mr-3"></div>
+                            <span class="text-yellow-300 text-sm font-medium">Medium Priority</span>
+                        </div>
+                        <div class="flex items-center justify-center">
+                            <div class="w-4 h-4 bg-green-500 rounded-full mr-3"></div>
+                            <span class="text-green-300 text-sm font-medium">Low Priority</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Statistics Cards -->
+                <div class="space-y-5">
+                    <div class="bg-gray-700 rounded-lg p-5 border-l-4 border-orange-500">
+                        <div class="flex items-center">
+                            <i class="fas fa-list-ul text-orange-400 text-2xl mr-4"></i>
+                            <div>
+                                <h4 class="text-base font-semibold text-orange-100">Total Tasks</h4>
+                                <p id="total-tasks" class="text-3xl font-bold text-orange-400">0</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-700 rounded-lg p-5 border-l-4 border-green-500">
+                        <div class="flex items-center">
+                            <i class="fas fa-check-circle text-green-400 text-2xl mr-4"></i>
+                            <div>
+                                <h4 class="text-base font-semibold text-green-100">Completed</h4>
+                                <p id="completed-tasks" class="text-3xl font-bold text-green-400">0</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-700 rounded-lg p-5 border-l-4 border-yellow-500">
+                        <div class="flex items-center">
+                            <i class="fas fa-clock text-yellow-400 text-2xl mr-4"></i>
+                            <div>
+                                <h4 class="text-base font-semibold text-yellow-100">Pending</h4>
+                                <p id="pending-tasks" class="text-3xl font-bold text-yellow-400">0</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-700 rounded-lg p-5 border-l-4 border-red-500">
+                        <div class="flex items-center">
+                            <i class="fas fa-exclamation-triangle text-red-400 text-2xl mr-4"></i>
+                            <div>
+                                <h4 class="text-base font-semibold text-red-100">High Priority</h4>
+                                <p id="high-priority-tasks" class="text-3xl font-bold text-red-400">0</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Middle Column - Task List -->
+            <div class="w-2/5 bg-gray-900 p-6 overflow-y-auto">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-xl font-semibold text-orange-100">
+                        <i class="fas fa-tasks text-orange-400 mr-2"></i>
+                        Task List
+                    </h2>
+                    <div class="flex gap-2">
+                        <button id="filter-all" class="filter-btn active bg-orange-600 text-white px-3 py-1 rounded text-xs font-medium transition duration-200">
+                            All
+                        </button>
+                        <button id="filter-pending" class="filter-btn bg-gray-700 text-gray-300 hover:bg-gray-600 px-3 py-1 rounded text-xs font-medium transition duration-200">
+                            Pending
+                        </button>
+                        <button id="filter-completed" class="filter-btn bg-gray-700 text-gray-300 hover:bg-gray-600 px-3 py-1 rounded text-xs font-medium transition duration-200">
+                            Completed
+                        </button>
+                        <button onclick="taskManager.showDeletedTasksModal()" 
+                                class="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-xs font-medium transition duration-200 flex items-center">
+                            <i class="fas fa-trash-alt mr-1"></i>
+                            <span>Deleted (0)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Task List -->
+                <div id="task-list" class="space-y-3">
+                    <!-- Tasks will be dynamically added here -->
+                </div>
+
+                <!-- Empty State -->
+                <div id="empty-state" class="text-center py-12">
+                    <i class="fas fa-clipboard-list text-gray-500 text-4xl mb-4"></i>
+                    <h3 class="text-lg font-semibold text-gray-400 mb-2">No tasks yet</h3>
+                    <p class="text-gray-500 text-sm">Add your first task to get started!</p>
+                </div>
+            </div>
+
+            <!-- Right Column - Create Task -->
+            <div class="w-1/4 bg-gray-800 border-l border-gray-700 p-6 overflow-y-auto">
+                <h2 class="text-xl font-semibold text-orange-100 mb-6">
+                    <i class="fas fa-plus-circle text-orange-400 mr-2"></i>
+                    Create Task
+                </h2>
+                
+                <!-- Add Task Form -->
+                <div class="bg-gray-700 rounded-lg shadow-md p-4">
+                    <form id="task-form" class="space-y-4">
+                        <div>
+                            <label for="task-title" class="block text-sm font-medium text-orange-200 mb-2">Task Title</label>
+                            <input type="text" id="task-title" name="title" required
+                                   class="w-full px-3 py-2 border border-gray-600 bg-gray-600 text-orange-100 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent placeholder-gray-400 text-sm"
+                                   placeholder="Enter task title..."
+                                   maxlength="100"
+                                   autocomplete="off">
+                        </div>
+                        <div>
+                            <label for="task-priority" class="block text-sm font-medium text-orange-200 mb-2">Priority</label>
+                            <select id="task-priority" name="priority"
+                                    class="w-full px-3 py-2 border border-gray-600 bg-gray-600 text-orange-100 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm">
+                                <option value="low">Low</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="high">High</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="task-description" class="block text-sm font-medium text-orange-200 mb-2">Description</label>
+                            <textarea id="task-description" name="description" rows="4"
+                                      class="w-full px-3 py-2 border border-gray-600 bg-gray-600 text-orange-100 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent placeholder-gray-400 text-sm"
+                                      placeholder="Enter task description..."
+                                      maxlength="500"></textarea>
+                        </div>
+                        <div class="pt-2">
+                            <button type="submit" 
+                                    class="w-full bg-orange-600 hover:bg-orange-700 text-white font-semibold py-2 px-4 rounded-md transition duration-200 flex items-center justify-center">
+                                <i class="fas fa-plus mr-2"></i>
+                                Add Task
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Task Modal -->
+    <div id="edit-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-gray-800 rounded-lg shadow-xl p-6 w-full max-w-md mx-4">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-semibold text-orange-100">Edit Task</h3>
+                <button id="close-modal" class="text-gray-400 hover:text-gray-300">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <form id="edit-form" class="space-y-4">
+                <input type="hidden" id="edit-task-id">
+                <div>
+                    <label for="edit-task-title" class="block text-sm font-medium text-orange-200 mb-2">Task Title</label>
+                    <input type="text" id="edit-task-title" required
+                           class="w-full px-3 py-2 border border-gray-600 bg-gray-700 text-orange-100 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                           maxlength="100">
+                </div>
+                <div>
+                    <label for="edit-task-priority" class="block text-sm font-medium text-orange-200 mb-2">Priority</label>
+                    <select id="edit-task-priority"
+                            class="w-full px-3 py-2 border border-gray-600 bg-gray-700 text-orange-100 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent">
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="edit-task-description" class="block text-sm font-medium text-orange-200 mb-2">Description</label>
+                    <textarea id="edit-task-description" rows="3"
+                              class="w-full px-3 py-2 border border-gray-600 bg-gray-700 text-orange-100 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                              maxlength="500"></textarea>
+                </div>
+                <div class="flex justify-end gap-3">
+                    <button type="button" id="cancel-edit" 
+                            class="px-4 py-2 border border-gray-600 text-gray-300 rounded-md hover:bg-gray-700 transition duration-200">
+                        Cancel
+                    </button>
+                    <button type="submit" 
+                            class="bg-orange-600 hover:bg-orange-700 text-white font-semibold py-2 px-6 rounded-md transition duration-200">
+                        Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Deleted Tasks Modal -->
+    <div id="deleted-tasks-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-gray-800 rounded-lg shadow-xl p-6 w-full max-w-4xl mx-4 max-h-[90vh] overflow-hidden flex flex-col">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-semibold text-orange-100">
+                    <i class="fas fa-trash-alt text-red-400 mr-2"></i>
+                    Deleted Tasks
+                </h3>
+                <div class="flex items-center gap-2">
+                    <button onclick="taskManager.bulkRestoreTasks()" 
+                            class="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-xs font-medium transition duration-200 flex items-center">
+                        <i class="fas fa-undo mr-1"></i>
+                        Restore All
+                    </button>
+                    <button onclick="taskManager.clearAllDeletedTasks()" 
+                            class="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-xs font-medium transition duration-200 flex items-center">
+                        <i class="fas fa-trash-alt mr-1"></i>
+                        Clear All
+                    </button>
+                    <button id="close-deleted-modal" class="text-gray-400 hover:text-gray-300">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="flex-1 overflow-y-auto">
+                <div id="deleted-task-list" class="space-y-3">
+                    <!-- Deleted tasks will be dynamically added here -->
+                </div>
+            </div>
+            <div class="flex justify-end gap-3 mt-4 pt-4 border-t border-gray-700">
+                <button type="button" id="cancel-deleted" 
+                        class="px-4 py-2 border border-gray-600 text-gray-300 rounded-md hover:bg-gray-700 transition duration-200">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error Boundary -->
+    <div id="error-boundary" class="fixed inset-0 bg-gray-900 flex items-center justify-center z-50 hidden">
+        <div class="text-center max-w-md mx-4">
+            <i class="fas fa-exclamation-triangle text-red-400 text-6xl mb-4"></i>
+            <h3 class="text-xl font-semibold text-orange-100 mb-2">Something went wrong</h3>
+            <p class="text-gray-400 mb-4">We encountered an unexpected error. Please refresh the page to try again.</p>
+            <button onclick="location.reload()" class="bg-orange-600 hover:bg-orange-700 text-white px-6 py-2 rounded-md">
+                Refresh Page
+            </button>
+        </div>
+    </div>
+
+    <!-- Application Scripts -->
+    <script src="app.js"></script>
+    
+    <!-- Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(registration => {
+                        console.log('SW registered: ', registration);
+                    })
+                    .catch(registrationError => {
+                        console.log('SW registration failed: ', registrationError);
+                    });
+            });
+        }
+    </script>
+</body>
+</html> 
