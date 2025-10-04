@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Personal Workflow Assistant</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Custom Styles -->
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .task-item {
+            transition: all 0.3s ease;
+        }
+        
+        .task-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .ai-glow {
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+        }
+        
+        .priority-high { background-color: #EF4444; }
+        .priority-medium { background-color: #F59E0B; }
+        .priority-low { background-color: #10B981; }
+        .priority-urgent { background-color: #DC2626; }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    <!-- Header -->
+    <header class="gradient-bg shadow-lg">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <i class="fas fa-robot text-3xl"></i>
+                    <div>
+                        <h1 class="text-2xl font-bold">AI Personal Workflow Assistant</h1>
+                        <p class="text-sm opacity-75">Intelligent task management powered by AI</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <div id="ai-status" class="flex items-center">
+                        <!-- AI Status will be populated by JavaScript -->
+                    </div>
+                    
+                    <div id="sync-status" class="text-sm">
+                        <!-- Sync status will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Quick Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+            <div class="bg-gray-800 rounded-lg p-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-400">Total Tasks</p>
+                        <p class="text-2xl font-bold" id="total-tasks-count">0</p>
+                    </div>
+                    <i class="fas fa-tasks text-2xl text-blue-400"></i>
+                </div>
+            </div>
+            
+            <div class="bg-gray-800 rounded-lg p-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-400">Completed</p>
+                        <p class="text-2xl font-bold text-green-400" id="completed-tasks-count">0</p>
+                    </div>
+                    <i class="fas fa-check-circle text-2xl text-green-400"></i>
+                </div>
+            </div>
+            
+            <div class="bg-gray-800 rounded-lg p-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-400">Pending</p>
+                        <p class="text-2xl font-bold text-yellow-400" id="pending-tasks-count">0</p>
+                    </div>
+                    <i class="fas fa-clock text-2xl text-yellow-400"></i>
+                </div>
+            </div>
+            
+            <div class="bg-gray-800 rounded-lg p-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-400">Completion Rate</p>
+                        <p class="text-2xl font-bold text-purple-400" id="completion-rate-display">0%</p>
+                    </div>
+                    <i class="fas fa-percentage text-2xl text-purple-400"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Features Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            <!-- Daily Plan -->
+            <div id="daily-plan" class="lg:col-span-1">
+                <!-- Daily plan will be populated by AI -->
+            </div>
+            
+            <!-- Weekly Plan -->
+            <div id="weekly-plan" class="lg:col-span-1">
+                <!-- Weekly plan will be populated by AI -->
+            </div>
+            
+            <!-- Smart Suggestions -->
+            <div id="smart-suggestions" class="lg:col-span-1">
+                <!-- Smart suggestions will be populated by AI -->
+            </div>
+        </div>
+
+        <!-- Task Management Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            <!-- Add Task Form -->
+            <div class="bg-gray-800 rounded-lg p-6">
+                <h2 class="text-xl font-bold mb-4 flex items-center">
+                    <i class="fas fa-plus-circle mr-2"></i>
+                    Add New Task
+                </h2>
+                
+                <!-- Natural Language Input -->
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-300 mb-2">
+                        <i class="fas fa-comment-dots mr-1"></i>
+                        Natural Language Input (AI-Powered)
+                    </label>
+                    <div class="flex space-x-2">
+                        <input type="text" 
+                               id="natural-language-input" 
+                               placeholder="e.g., 'Remind me to send client proposal by Friday 3 PM'"
+                               class="flex-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <button onclick="aiWorkflowAssistant.createTaskFromNaturalLanguage(document.getElementById('natural-language-input').value)"
+                                class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition">
+                            <i class="fas fa-magic"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Traditional Form -->
+                <form id="task-form" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Task Title</label>
+                        <input type="text" 
+                               id="task-title" 
+                               required
+                               class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Description</label>
+                        <textarea id="task-description" 
+                                  rows="3"
+                                  class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Priority</label>
+                            <select id="task-priority" 
+                                    class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="Low">Low</option>
+                                <option value="Medium" selected>Medium</option>
+                                <option value="High">High</option>
+                                <option value="Urgent">Urgent</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Category</label>
+                            <select id="task-category" 
+                                    class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="Personal">Personal</option>
+                                <option value="Work">Work</option>
+                                <option value="Shopping">Shopping</option>
+                                <option value="Health">Health</option>
+                                <option value="Learning">Learning</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Due Date</label>
+                        <input type="datetime-local" 
+                               id="task-due-date"
+                               class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    
+                    <button type="submit" 
+                            class="w-full px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition">
+                        <i class="fas fa-plus mr-2"></i>
+                        Add Task
+                    </button>
+                </form>
+            </div>
+
+            <!-- AI Controls -->
+            <div class="bg-gray-800 rounded-lg p-6">
+                <h2 class="text-xl font-bold mb-4 flex items-center">
+                    <i class="fas fa-robot mr-2"></i>
+                    AI Assistant Controls
+                </h2>
+                
+                <div class="space-y-4">
+                    <button onclick="aiWorkflowAssistant.prioritizeTasksWithAI()" 
+                            class="w-full px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700 transition">
+                        <i class="fas fa-sort-amount-down mr-2"></i>
+                        AI Prioritize Tasks
+                    </button>
+                    
+                    <button onclick="aiWorkflowAssistant.generateDailyPlan()" 
+                            class="w-full px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition">
+                        <i class="fas fa-calendar-day mr-2"></i>
+                        Generate Daily Plan
+                    </button>
+                    
+                    <button onclick="aiWorkflowAssistant.generateWeeklyPlan()" 
+                            class="w-full px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition">
+                        <i class="fas fa-calendar-week mr-2"></i>
+                        Generate Weekly Plan
+                    </button>
+                    
+                    <button onclick="aiWorkflowAssistant.generateSmartSuggestions()" 
+                            class="w-full px-4 py-2 bg-yellow-600 text-white rounded-md hover:bg-yellow-700 transition">
+                        <i class="fas fa-lightbulb mr-2"></i>
+                        Get Smart Suggestions
+                    </button>
+                    
+                    <button onclick="aiWorkflowAssistant.generateDailyReflection()" 
+                            class="w-full px-4 py-2 bg-orange-600 text-white rounded-md hover:bg-orange-700 transition">
+                        <i class="fas fa-moon mr-2"></i>
+                        End-of-Day Reflection
+                    </button>
+                    
+                    <button onclick="aiWorkflowAssistant.exportWeeklyReport()" 
+                            class="w-full px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition">
+                        <i class="fas fa-file-export mr-2"></i>
+                        Export Weekly Report
+                    </button>
+                </div>
+            </div>
+
+            <!-- Task Filters -->
+            <div class="bg-gray-800 rounded-lg p-6">
+                <h2 class="text-xl font-bold mb-4 flex items-center">
+                    <i class="fas fa-filter mr-2"></i>
+                    Task Filters
+                </h2>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Filter by Status</label>
+                        <select id="status-filter" 
+                                onchange="aiWorkflowAssistant.filterTasks()"
+                                class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="all">All Tasks</option>
+                            <option value="pending">Pending</option>
+                            <option value="completed">Completed</option>
+                            <option value="overdue">Overdue</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Filter by Priority</label>
+                        <select id="priority-filter" 
+                                onchange="aiWorkflowAssistant.filterTasks()"
+                                class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="all">All Priorities</option>
+                            <option value="Urgent">Urgent</option>
+                            <option value="High">High</option>
+                            <option value="Medium">Medium</option>
+                            <option value="Low">Low</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Filter by Category</label>
+                        <select id="category-filter" 
+                                onchange="aiWorkflowAssistant.filterTasks()"
+                                class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="all">All Categories</option>
+                            <option value="Personal">Personal</option>
+                            <option value="Work">Work</option>
+                            <option value="Shopping">Shopping</option>
+                            <option value="Health">Health</option>
+                            <option value="Learning">Learning</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Search Tasks</label>
+                        <input type="text" 
+                               id="search-input" 
+                               placeholder="Search tasks..."
+                               onkeyup="aiWorkflowAssistant.filterTasks()"
+                               class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Task List -->
+        <div class="bg-gray-800 rounded-lg p-6 mb-8">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl font-bold flex items-center">
+                    <i class="fas fa-list mr-2"></i>
+                    Your Tasks
+                </h2>
+                
+                <div class="flex items-center space-x-4">
+                    <span id="task-count" class="text-sm text-gray-400">0 tasks</span>
+                    
+                    <div class="flex items-center space-x-2">
+                        <span class="text-sm text-gray-400">Progress:</span>
+                        <div class="w-32 bg-gray-700 rounded-full h-2">
+                            <div id="progress-bar" 
+                                 class="bg-blue-600 h-2 rounded-full transition-all duration-300" 
+                                 style="width: 0%"></div>
+                        </div>
+                        <span id="progress-text" class="text-sm text-gray-400">0%</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="task-list" class="space-y-4">
+                <!-- Tasks will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Analytics Dashboard -->
+        <div id="analytics-dashboard">
+            <!-- Analytics will be populated by JavaScript -->
+        </div>
+
+        <!-- AI Insights Section -->
+        <div class="mt-8">
+            <div id="productivity-insights">
+                <!-- Productivity insights will be populated by AI -->
+            </div>
+            
+            <div id="daily-reflection" class="mt-6">
+                <!-- Daily reflection will be populated by AI -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 mt-12 py-8">
+        <div class="container mx-auto px-4 text-center">
+            <p class="text-gray-400">
+                AI Personal Workflow Assistant - Powered by OpenAI & Enhanced Task Management
+            </p>
+            <p class="text-sm text-gray-500 mt-2">
+                Intelligent productivity optimization for modern professionals
+            </p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="config.js"></script>
+    <script src="enhanced-task-manager.js"></script>
+    <script src="ai-service.js"></script>
+    <script src="ai-workflow-assistant.js"></script>
+    <script src="analytics-dashboard.js"></script>
+    <script src="monetization-manager.js"></script>
+    <script src="integration.js"></script>
+    
+    <!-- Initialize Application -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Setup task form submission
+            document.getElementById('task-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const title = document.getElementById('task-title').value;
+                const description = document.getElementById('task-description').value;
+                const priority = document.getElementById('task-priority').value;
+                const category = document.getElementById('task-category').value;
+                const dueDate = document.getElementById('task-due-date').value;
+                
+                if (title.trim()) {
+                    aiWorkflowAssistant.addTask(title, description, category, priority, dueDate);
+                    
+                    // Clear form
+                    document.getElementById('task-form').reset();
+                    document.getElementById('natural-language-input').value = '';
+                }
+            });
+            
+            // Update task counts periodically
+            setInterval(() => {
+                if (window.aiWorkflowAssistant) {
+                    const stats = aiWorkflowAssistant.getTaskStatistics();
+                    document.getElementById('total-tasks-count').textContent = stats.totalTasks || 0;
+                    document.getElementById('completed-tasks-count').textContent = stats.completedTasks || 0;
+                    document.getElementById('pending-tasks-count').textContent = stats.pendingTasks || 0;
+                    document.getElementById('completion-rate-display').textContent = `${Math.round(stats.completionRate || 0)}%`;
+                }
+            }, 5000);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+{
+  "name": "ai-personal-workflow-assistant",
+  "version": "2.0.0",
+  "description": "AI-powered personal workflow assistant with intelligent task management, productivity insights, and natural language processing",
+  "main": "ai-workflow-assistant.html",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "start": "vite",
+    "serve": "python -m http.server 8000",
+    "test": "jest",
+    "lint": "eslint . --ext .js,.jsx,.ts,.tsx",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-router-dom": "^6.8.0",
+    "framer-motion": "^10.0.0",
+    "react-icons": "^4.7.0",
+    "chart.js": "^4.4.0",
+    "recharts": "^2.8.0",
+    "axios": "^1.6.0",
+    "date-fns": "^2.30.0",
+    "lodash": "^4.17.21",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.0.27",
+    "@types/react-dom": "^18.0.10",
+    "@types/lodash": "^4.14.202",
+    "@types/uuid": "^9.0.7",
+    "@vitejs/plugin-react": "^3.1.0",
+    "autoprefixer": "^10.4.13",
+    "postcss": "^8.4.21",
+    "tailwindcss": "^3.2.6",
+    "vite": "^4.1.0",
+    "eslint": "^8.55.0",
+    "prettier": "^3.1.0",
+    "jest": "^29.7.0",
+    "@testing-library/jest-dom": "^6.1.5",
+    "@testing-library/react": "^14.1.2"
+  },
+  "keywords": [
+    "ai",
+    "workflow",
+    "productivity",
+    "task-management",
+    "openai",
+    "analytics",
+    "personal-assistant",
+    "natural-language-processing",
+    "monetization",
+    "subscription"
+  ],
+  "author": "AI Personal Workflow Assistant Team",
+  "license": "MIT",
+  "engines": {
+    "node": ">=16.0.0",
+    "npm": ">=8.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/ai-personal-workflow-assistant.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-username/ai-personal-workflow-assistant/issues"
+  },
+  "homepage": "https://github.com/your-username/ai-personal-workflow-assistant#readme"
+}
+
+
